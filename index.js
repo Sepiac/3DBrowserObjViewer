@@ -133,8 +133,17 @@ function init() {
   window.ctx = canvas.getContext("2d");
 
   onkeydown = (e) => {
-    if(e.code === 'Space') {
-      paused = !paused;
+
+    switch (e.code) {
+      case 'Space':
+        paused = !paused;
+        break;
+      case 'ArrowRight':
+        angle += R / 100;
+        break;
+      case 'ArrowLeft':
+        angle -= R / 100;
+        break;
     }
   };
 }
