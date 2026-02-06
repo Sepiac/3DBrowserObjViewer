@@ -35,6 +35,7 @@ function translateZ(p, distance) {
   return {...p, z: p.z + distance}
 }
 
+// TODO: fix drawing behind screen bug
 function draw3DNormalizedPoints(points) {
   for(const p of points) {
     drawNormalizedPoint(projectNormalizedPoint(p))
@@ -44,8 +45,12 @@ function draw3DNormalizedPoints(points) {
 function draw3DNormalizedFaces(geometryData, transformFunc) {
   for(face of geometryData.fs) {
     for (let i = 0; i < face.length; i++) {
-      drawNormalizedPoint(projectNormalizedPoint(transformFunc(geometryData.vs[face[i]])));
-      drawLine(projectNormalizedPoint(transformFunc(geometryData.vs[face[i]])), projectNormalizedPoint(transformFunc(geometryData.vs[face[(i+1)%face.length]])));
+      t1 = transformFunc(geometryData.vs[face[i]]);
+      t2 = transformFunc(geometryData.vs[face[(i + 1) % face.length]]);
+      if (t1.z > 0 && t2.z > 0) {
+        drawNormalizedPoint(projectNormalizedPoint(t1));
+        drawLine(projectNormalizedPoint(t1), projectNormalizedPoint(t2));
+      }
     }
   }
 }
