@@ -7,7 +7,7 @@ function clearScreen() {
 }
 
 function drawPoint(p) {
-  const pointSize = 5;
+  const pointSize = 1;
   ctx.fillStyle = FOREGROUND;
   ctx.fillRect(p.x - pointSize/2, p.y - pointSize/2, pointSize, pointSize);
 }
@@ -44,7 +44,7 @@ function draw3DNormalizedPoints(points) {
 function draw3DNormalizedFaces(geometryData, transformFunc) {
   for(face of geometryData.fs) {
     for (let i = 0; i < face.length; i++) {
-      //drawNormalizedPoint(projectNormalizedPoint(gd.vs[face[i]]));
+      drawNormalizedPoint(projectNormalizedPoint(transformFunc(geometryData.vs[face[i]])));
       drawLine(projectNormalizedPoint(transformFunc(geometryData.vs[face[i]])), projectNormalizedPoint(transformFunc(geometryData.vs[face[(i+1)%face.length]])));
     }
   }
