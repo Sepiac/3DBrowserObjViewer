@@ -119,7 +119,12 @@ function animate() {
   // draw
   clearScreen();
   draw3DNormalizedFaces(planeGeometryData, (p) => {
-    return translate(rotateX(rotateY(scale(p, { x: 1, y: 1, z: 1 }), angle), R / 12), { x: 0, y: 2, z: 15 })
+
+    // TODO: generalize animations
+    // remove yOffset to render models accurately
+    /// const yOffset = 3*Math.sin(.3*(p.x) + angle) + 3*Math.sin(.3*(p.z) + angle);
+    const yOffset = 3*Math.sin((Math.sqrt(p.x**2 + p.z**2)*.3) - 5*angle);
+    return translate(rotateX(rotateY(scale(p, { x: 1, y: 1, z: 1 }), angle/3), R/12), { x: 0, y: 5 + yOffset, z: 40})
   });
 
   setTimeout(() => {
