@@ -118,7 +118,7 @@ function animate() {
 
   // draw
   clearScreen();
-  draw3DNormalizedFaces(bobOmbBattlefieldGeometryData, (p) => {
+  draw3DNormalizedFaces(planeGeometryData, (p) => {
     return translate(rotateX(rotateY(scale(p, { x: 1, y: 1, z: 1 }), angle), R / 12), { x: 0, y: 2, z: 15 })
   });
 
