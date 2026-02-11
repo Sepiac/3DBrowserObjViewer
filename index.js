@@ -1,7 +1,7 @@
 function clearScreen() {
   ctx.fillsStyle = BACKGROUND;
-  canvas.width = 500;
-  canvas.height = 500;
+  canvas.width = Math.min(window.innerWidth, window.innerHeight);
+  canvas.height = Math.min(window.innerWidth, window.innerHeight);
 
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
