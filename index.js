@@ -44,6 +44,8 @@ function draw3DNormalizedPoints(geometryData, transformFunc) {
   }
 }
 
+// TODO: make back face culling toggleable
+// it makes things look strange without z buffer occlusion
 function draw3DNormalizedFaces(geometryData, transformFunc) {
   for(face of geometryData.fs) {
     const transformedFace = [];
