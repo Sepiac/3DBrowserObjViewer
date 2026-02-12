@@ -48,15 +48,15 @@ function draw3DNormalizedFaces(geometryData, transformFunc) {
   for(face of geometryData.fs) {
     const transformedFace = [];
     for (let i = 0; i < face.length; i++) {
-      // I'm getting the face indexes mixed up with actual vertex data
-      // gonna take a breather and try again later
       transformedFace[i] = transformFunc(geometryData.vs[face[i]]);
     }
 
     const fn = faceNormal(transformedFace[0], transformedFace[1], transformedFace[2]);
-    drawLine(projectNormalizedPoint({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }), projectNormalizedPoint({ x: transformedFace[0].x + fn.x, y: transformedFace[0].y + fn.y, z: transformedFace[0].z + fn.z }));
 
-    if (!isBackFaceCulled(fn)) {
+    // drawing normal vectors for debugging
+    // drawLine(projectNormalizedPoint({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }), projectNormalizedPoint({ x: transformedFace[0].x + fn.x, y: transformedFace[0].y + fn.y, z: transformedFace[0].z + fn.z }));
+
+    if (!isBackFaceCulled({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }, fn)) {
       for (let i = 0; i < transformedFace.length; i++) {
         t1 = transformedFace[i];
         t2 = transformedFace[(i + 1) % transformedFace.length];
@@ -70,8 +70,9 @@ function draw3DNormalizedFaces(geometryData, transformFunc) {
 }
 
 // must have the transformed points of the face or this will not work
-function isBackFaceCulled(p1, p2, p3) {
-  return false;
+function isBackFaceCulled(lineOfSight, faceNormal) {
+  const dp = dotProduct(faceNormal, {x: lineOfSight.x, y: lineOfSight.y, z: lineOfSight.z})
+  return dp > 0;
 }
 
 function vectorDifference(p1, p2) {
@@ -98,8 +99,8 @@ function crossProduct(A, B) {
   }
 }
 
-function dotProduct(p1, p2) {
-  return p1.x*p2.x + p1.y*p2.y + p1.z*p2.z;
+function dotProduct(A, B) {
+  return A.x*B.x + A.y*B.y + A.z*B.z;
 }
 
 function isLineBehindCamera(p1, p2) {
