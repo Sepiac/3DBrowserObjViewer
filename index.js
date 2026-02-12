@@ -46,15 +46,68 @@ function draw3DNormalizedPoints(geometryData, transformFunc) {
 
 function draw3DNormalizedFaces(geometryData, transformFunc) {
   for(face of geometryData.fs) {
+    const transformedFace = [];
     for (let i = 0; i < face.length; i++) {
-      t1 = transformFunc(geometryData.vs[face[i]]);
-      t2 = transformFunc(geometryData.vs[face[(i + 1) % face.length]]);
-      if (t1.z > 0 && t2.z > 0) {
-        drawNormalizedPoint(projectNormalizedPoint(t1));
-        drawLine(projectNormalizedPoint(t1), projectNormalizedPoint(t2));
+      // I'm getting the face indexes mixed up with actual vertex data
+      // gonna take a breather and try again later
+      transformedFace[i] = transformFunc(geometryData.vs[face[i]]);
+    }
+
+    const fn = faceNormal(transformedFace[0], transformedFace[1], transformedFace[2]);
+    drawLine(projectNormalizedPoint({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }), projectNormalizedPoint({ x: transformedFace[0].x + fn.x, y: transformedFace[0].y + fn.y, z: transformedFace[0].z + fn.z }));
+
+    if (!isBackFaceCulled(fn)) {
+      for (let i = 0; i < transformedFace.length; i++) {
+        t1 = transformedFace[i];
+        t2 = transformedFace[(i + 1) % transformedFace.length];
+        if (!isLineBehindCamera(t1, t2)) {
+          drawNormalizedPoint(projectNormalizedPoint(t1));
+          drawLine(projectNormalizedPoint(t1), projectNormalizedPoint(t2));
+        }
       }
     }
   }
+}
+
+// must have the transformed points of the face or this will not work
+function isBackFaceCulled(p1, p2, p3) {
+  return false;
+}
+
+function vectorDifference(p1, p2) {
+  return {
+    x: p1.x - p2.x,
+    y: p1.y - p2.y,
+    z: p1.z - p2.z,
+  };
+}
+
+function faceNormal(p1, p2, p3) {
+  const v1 = vectorDifference(p2, p1);
+  const v2 = vectorDifference(p3, p1);
+
+  const normal = crossProduct(v1, v2);
+  return normal;
+}
+
+function crossProduct(A, B) {
+  return {
+    x: A.y*B.z - A.z*B.y,
+    y: -(A.x*B.z - A.z*B.x),
+    z: A.x*B.y - A.y*B.x,
+  }
+}
+
+function dotProduct(p1, p2) {
+  return p1.x*p2.x + p1.y*p2.y + p1.z*p2.z;
+}
+
+function isLineBehindCamera(p1, p2) {
+  return isPointBehindCamera(p1) && isPointBehindCamera(p2);
+}
+
+function isPointBehindCamera(p) {
+  return p.z < 0;
 }
 
 function rotateX(p, angle) {
