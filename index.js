@@ -194,8 +194,8 @@ function animate() {
     const yOffset = 3*Math.sin((Math.sqrt(p.x**2 + p.z**2)*.3) - 5*angle);
     return translate(rotateX(rotateY(scale(p, { x: 1, y: 1, z: 1 }), angle/3), R/12), { x: 0, y: 5 + yOffset, z: 40})
   }, {
-    isBackFaceCullingEnabled: false,
-    drawSurfaceNormals: false
+    isBackFaceCullingEnabled,
+    drawSurfaceNormals
   });
 
   setTimeout(() => {
@@ -212,9 +212,11 @@ function init() {
   window.FRAME_RATE = 60;
   window.R = 2*Math.PI;
   window.ctx = canvas.getContext("2d");
+  window.isBackFaceCullingEnabled = false;
+  window.drawSurfaceNormals = false;
 
   onkeydown = (e) => {
-
+    debugger;
     switch (e.code) {
       case 'Space':
         paused = !paused;
@@ -224,6 +226,12 @@ function init() {
         break;
       case 'ArrowLeft':
         angle -= R / 100;
+        break;
+      case 'KeyB':
+        isBackFaceCullingEnabled = !isBackFaceCullingEnabled
+        break;
+      case 'KeyN':
+        drawSurfaceNormals = !drawSurfaceNormals
         break;
     }
   };
