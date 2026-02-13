@@ -46,6 +46,7 @@ function draw3DNormalizedPoints(geometryData, transformFunc) {
 
 function draw3DNormalizedFaces(geometryData, transformFunc, {
   isBackFaceCullingEnabled=false,
+  drawSurfaceNormals=false
 }) {
 
   for(face of geometryData.fs) {
@@ -54,15 +55,18 @@ function draw3DNormalizedFaces(geometryData, transformFunc, {
       transformedFace[i] = transformFunc(geometryData.vs[face[i]]);
     }
 
+    let fn;
+    if(drawSurfaceNormals || isBackFaceCullingEnabled) {
+      fn = faceNormal(transformedFace[0], transformedFace[1], transformedFace[2]);
+      if(drawSurfaceNormals) {
+        drawLine(projectNormalizedPoint({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }), projectNormalizedPoint({ x: transformedFace[0].x + fn.x, y: transformedFace[0].y + fn.y, z: transformedFace[0].z + fn.z }));
+      }
+    }
+
     let isCulled = false;
     if(isBackFaceCullingEnabled) {
-      const fn = faceNormal(transformedFace[0], transformedFace[1], transformedFace[2]);
       isCulled = isBackFaceCulled({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }, fn);
     }
-    
-
-    // drawing normal vectors for debugging
-    // drawLine(projectNormalizedPoint({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }), projectNormalizedPoint({ x: transformedFace[0].x + fn.x, y: transformedFace[0].y + fn.y, z: transformedFace[0].z + fn.z }));
 
     if (!isBackFaceCullingEnabled || !isCulled) {
       for (let i = 0; i < transformedFace.length; i++) {
@@ -189,7 +193,10 @@ function animate() {
     // const yOffset = 3*Math.sin(.3*(p.x) + angle) + 3*Math.sin(.3*(p.z) + angle);
     const yOffset = 3*Math.sin((Math.sqrt(p.x**2 + p.z**2)*.3) - 5*angle);
     return translate(rotateX(rotateY(scale(p, { x: 1, y: 1, z: 1 }), angle/3), R/12), { x: 0, y: 5 + yOffset, z: 40})
-  }, {isBackFaceCullingEnabled: true});
+  }, {
+    isBackFaceCullingEnabled: false,
+    drawSurfaceNormals: false
+  });
 
   setTimeout(() => {
     animate()
