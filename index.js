@@ -44,21 +44,27 @@ function draw3DNormalizedPoints(geometryData, transformFunc) {
   }
 }
 
-// TODO: make back face culling toggleable
-// it makes things look strange without z buffer occlusion
-function draw3DNormalizedFaces(geometryData, transformFunc) {
+function draw3DNormalizedFaces(geometryData, transformFunc, {
+  isBackFaceCullingEnabled=false,
+}) {
+
   for(face of geometryData.fs) {
     const transformedFace = [];
     for (let i = 0; i < face.length; i++) {
       transformedFace[i] = transformFunc(geometryData.vs[face[i]]);
     }
 
-    const fn = faceNormal(transformedFace[0], transformedFace[1], transformedFace[2]);
+    let isCulled = false;
+    if(isBackFaceCullingEnabled) {
+      const fn = faceNormal(transformedFace[0], transformedFace[1], transformedFace[2]);
+      isCulled = isBackFaceCulled({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }, fn);
+    }
+    
 
     // drawing normal vectors for debugging
     // drawLine(projectNormalizedPoint({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }), projectNormalizedPoint({ x: transformedFace[0].x + fn.x, y: transformedFace[0].y + fn.y, z: transformedFace[0].z + fn.z }));
 
-    if (!isBackFaceCulled({ x: transformedFace[0].x, y: transformedFace[0].y, z: transformedFace[0].z }, fn)) {
+    if (!isBackFaceCullingEnabled || !isCulled) {
       for (let i = 0; i < transformedFace.length; i++) {
         t1 = transformedFace[i];
         t2 = transformedFace[(i + 1) % transformedFace.length];
@@ -183,7 +189,7 @@ function animate() {
     // const yOffset = 3*Math.sin(.3*(p.x) + angle) + 3*Math.sin(.3*(p.z) + angle);
     const yOffset = 3*Math.sin((Math.sqrt(p.x**2 + p.z**2)*.3) - 5*angle);
     return translate(rotateX(rotateY(scale(p, { x: 1, y: 1, z: 1 }), angle/3), R/12), { x: 0, y: 5 + yOffset, z: 40})
-  });
+  }, {isBackFaceCullingEnabled: true});
 
   setTimeout(() => {
     animate()
