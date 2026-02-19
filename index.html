@@ -1,11 +1,14 @@
-<canvas id="canvas"></canvas>
-<script src="assets/bob_omb_battlefield.js"></script>
-<script src="assets/teapot.js"></script>
-<script src="assets/monkey.js"></script>
-<script src="assets/plane.js"></script>
-<script src="index.js"></script>
-<div>
-  <button onclick="togglePause()">Pause</button>
-  <button onclick="toggleBackFaceCulling()">Back Face Culling</button>
-  <button onclick="toggleShowNormals()">Show Normals</button>
+<div class="container">
+  <link rel="stylesheet" href="index.css">
+  <canvas id="canvas"></canvas>
+  <script src="assets/bob_omb_battlefield.js"></script>
+  <script src="assets/teapot.js"></script>
+  <script src="assets/monkey.js"></script>
+  <script src="assets/plane.js"></script>
+  <script src="index.js"></script>
+  <div class="container vertical buttons padded">
+    <button class="flex-button" onclick="togglePause()">Pause</button>
+    <button class="flex-button" onclick="toggleBackFaceCulling()">Back Face Culling</button>
+    <button class="flex-button" onclick="toggleShowNormals()">Show Normals</button>
+  </div>
 </div>

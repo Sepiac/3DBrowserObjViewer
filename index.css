@@ -1,0 +1,19 @@
+.container {
+  display: flex;
+}
+
+.vertical {
+  flex-direction: column;
+}
+
+.buttons {
+  gap: 2em;
+}
+
+.padded {
+  padding: 2em;
+}
+
+.flex-button {
+  flex: .3
+}
