@@ -203,6 +203,18 @@ function animate() {
   }, 1000/FRAME_RATE);
 }
 
+function togglePause() {
+  paused = !paused;
+}
+
+function toggleBackFaceCulling() {
+  isBackFaceCullingEnabled = !isBackFaceCullingEnabled;
+}
+
+function toggleShowNormals() {
+  drawSurfaceNormals = !drawSurfaceNormals;
+}
+
 // set global variables and such here
 function init() {
   window.paused = false;
@@ -216,10 +228,9 @@ function init() {
   window.drawSurfaceNormals = false;
 
   onkeydown = (e) => {
-    debugger;
     switch (e.code) {
       case 'Space':
-        paused = !paused;
+        togglePause();
         break;
       case 'ArrowRight':
         angle += R / 100;
@@ -228,10 +239,10 @@ function init() {
         angle -= R / 100;
         break;
       case 'KeyB':
-        isBackFaceCullingEnabled = !isBackFaceCullingEnabled
+        toggleBackFaceCulling();
         break;
       case 'KeyN':
-        drawSurfaceNormals = !drawSurfaceNormals
+        toggleShowNormals();
         break;
     }
   };
